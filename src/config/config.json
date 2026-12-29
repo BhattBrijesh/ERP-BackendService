@@ -1,0 +1,42 @@
+{
+  "services": {
+    "auth": {
+      "url": "http://localhost:3001"
+    }
+  },
+  "auth": {
+    "createUser": {
+      "route": "/api/v1/auth/create-user",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "${headers.authorization}"
+      }
+    }
+  },
+  "logger": {
+    "sensitiveRoutes": [
+      "/auth/login",
+      "/auth/mpin",
+      "/auth/verify-mpin",
+      "/auth/register",
+      "/auth/send-otp",
+      "/auth/verify-otp",
+      "/auth/refresh",
+      "/auth/logout",
+      "/mpin/reset",
+      "/mpin/forgot"
+    ],
+    "sensitiveFields": [
+      "password",
+      "mpin",
+      "otp"
+    ],
+    "skipRoutes": [
+      "/health",
+      "/ping",
+      "/favicon.ico",
+      "/metrics"
+    ]
+  }
+}

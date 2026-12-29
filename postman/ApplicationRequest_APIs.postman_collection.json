@@ -1,0 +1,336 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "CampusHub - ApplicationRequest & Document Verification APIs",
+    "description": "Postman collection for testing ApplicationRequest public APIs and Document Verification (Phase 1)\n\nApplicationRequest APIs (Public):\n1. Create Application Request - POST /api/v1/application-requests\n2. Parent Application Lookup - POST /api/v1/admission-access/parent\n3. Applicant Application Lookup - POST /api/v1/admission-access/applicant\n\nDocument Verification APIs (Private - Auth Required):\n4. List Applications for Verification - GET /api/v1/admissions/document-verification\n5. Get Application Documents - GET /api/v1/admissions/document-verification/:applicationId\n6. Get Document Details with Signed URL - GET /api/v1/admissions/document-verification/:applicationId/documents/:documentId\n7. Verify/Reject Document - PATCH /api/v1/admissions/document-verification/:applicationId/documents/:documentId/verify\n\nBase URL: {{baseUrl}} (set in environment variables)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "12345678"
+  },
+  "item": [
+    {
+      "name": "1. Create Application Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/application-requests",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "application-requests"]
+        },
+        "description": "Creates a new pre-admission application request.\n\n- Generates unique application number (format: APPREQ2026-0001)\n- Sets status=SUBMITTED, feeStatus=UNPAID, provisioningStatus=PENDING\n- Stores initial status history in statusHistory JSON column\n- Validates mandatory documents (Birth Certificate, Aadhaar Card, Photograph, Address Proof)\n- Father and mother CAN share the same primary mobile number\n- Returns application number and submission confirmation\n- No authentication required\n\nNEW FIELDS (per latest Prisma schema):\n- addressLine2, isPermanentAddressSame, permanentAddressLine1, permanentAddressLine2, permanentCity, permanentState, permanentPinCode\n- hasSiblingInSchool\n- sourceOfInfo (JSON array)\n- paymentMode (ONLINE/OFFLINE)\n- fatherAccessApprovedAt, motherAccessApprovedAt, guardianAccessApprovedAt (set by admin later)\n\nDOCUMENT STRUCTURE (Frontend sends):\n- fileKey (S3 object key) instead of fileUrl\n- fileSize as NUMBER (not string)\n- No uploadStatus (backend sets to UPLOADED)\n- Backend generates: id, isRequired, uploadedAt, Status, verifiedAt, verifiedBy, rejectionReason, rejectionComment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institutionId\": \"inst-uuid-1234567890\",\n  \"branchId\": \"branch-uuid-1234567890\",\n  \"academicSessionId\": \"session-uuid-1234567890\",\n  \"academicSessionName\": \"2026-2027\",\n  \"classAppliedId\": \"class-uuid-1234567890\",\n  \"classAppliedName\": \"Grade 1\",\n  \"fullName\": \"Aarav Sharma\",\n  \"dateOfBirth\": \"2018-05-15\",\n  \"gender\": \"MALE\",\n  \"nationality\": \"Indian\",\n  \"bloodGroup\": \"O+\",\n  \"religion\": \"Hindu\",\n  \"category\": \"General\",\n  \"aadhaarNumber\": \"123456789012\",\n  \"studentEmail\": \"aarav.sharma@example.com\",\n  \"photoUrl\": \"https://example.com/uploads/photos/aarav_sharma.jpg\",\n  \"fatherName\": \"Rajesh Sharma\",\n  \"fatherOccupation\": \"Software Engineer\",\n  \"fatherEmail\": \"rajesh.sharma@example.com\",\n  \"fatherPrimaryNumber\": \"9876543210\",\n  \"fatherSecondaryNumber\": \"9876543211\",\n  \"motherName\": \"Priya Sharma\",\n  \"motherOccupation\": \"School Teacher\",\n  \"motherEmail\": \"priya.sharma@example.com\",\n  \"motherPrimaryNumber\": \"9876543210\",\n  \"motherSecondaryNumber\": \"9876543212\",\n  \"guardianName\": \"\",\n  \"guardianOccupation\": \"\",\n  \"guardianEmail\": \"\",\n  \"guardianRelationship\": \"\",\n  \"guardianPrimaryNumber\": \"\",\n  \"guardianSecondaryNumber\": \"\",\n  \"previousSchool\": \"Little Stars Preschool\",\n  \"previousClassId\": \"prekg-uuid-1234567890\",\n  \"previousClassName\": \"Pre-KG\",\n  \"address\": \"123 Main Street, Andheri West\",\n  \"addressLine2\": \"Near Metro Station\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pinCode\": \"400058\",\n  \"isPermanentAddressSame\": true,\n  \"permanentAddressLine1\": \"\",\n  \"permanentAddressLine2\": \"\",\n  \"permanentCity\": \"\",\n  \"permanentState\": \"\",\n  \"permanentPinCode\": \"\",\n  \"hasSiblingInSchool\": true,\n  \"admissionType\": \"REGULAR\",\n  \"sectionPreference\": \"A\",\n  \"campusName\": \"Main Campus\",\n  \"intendedStartDate\": \"2026-06-01\",\n  \"sourceOfInfo\": [\"School Website\", \"Friend Referral\"],\n  \"additionalInfo\": \"Older sibling (Anaya Sharma) currently studying in Grade 3, Section B\",\n  \"paymentMode\": \"ONLINE\",\n  \"documents\": [\n    {\n      \"documentName\": \"Birth Certificate\",\n      \"fileName\": \"birth_certificate.pdf\",\n      \"fileKey\": \"admissions/documents/birth_certificate_aarav.pdf\",\n      \"fileSize\": 2048576\n    },\n    {\n      \"documentName\": \"Aadhaar Card\",\n      \"fileName\": \"aadhaar_card.pdf\",\n      \"fileKey\": \"admissions/documents/aadhaar_aarav.pdf\",\n      \"fileSize\": 1048576\n    },\n    {\n      \"documentName\": \"Photograph\",\n      \"fileName\": \"passport_photo.jpg\",\n      \"fileKey\": \"admissions/photos/aarav_sharma.jpg\",\n      \"fileSize\": 524288\n    },\n    {\n      \"documentName\": \"Address Proof\",\n      \"fileName\": \"address_proof.pdf\",\n      \"fileKey\": \"admissions/documents/address_proof_sharma.pdf\",\n      \"fileSize\": 1572864\n    }\n  ]\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "1b. Create Application Request (Different Permanent Address)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/application-requests",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "application-requests"]
+        },
+        "description": "Example with different permanent address (isPermanentAddressSame = false).\nUse this when permanent address differs from current address.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"institutionId\": \"inst-uuid-1234567890\",\n  \"branchId\": \"branch-uuid-1234567890\",\n  \"academicSessionId\": \"session-uuid-1234567890\",\n  \"academicSessionName\": \"2026-2027\",\n  \"classAppliedId\": \"class-uuid-1234567890\",\n  \"classAppliedName\": \"Nursery\",\n  \"fullName\": \"Anaya Sharma\",\n  \"dateOfBirth\": \"2020-08-22\",\n  \"gender\": \"FEMALE\",\n  \"nationality\": \"Indian\",\n  \"bloodGroup\": \"A+\",\n  \"religion\": \"Hindu\",\n  \"category\": \"General\",\n  \"aadhaarNumber\": \"123456789013\",\n  \"studentEmail\": \"anaya.sharma@example.com\",\n  \"photoUrl\": \"https://example.com/uploads/photos/anaya_sharma.jpg\",\n  \"fatherName\": \"Rajesh Sharma\",\n  \"fatherOccupation\": \"Software Engineer\",\n  \"fatherEmail\": \"rajesh.sharma@example.com\",\n  \"fatherPrimaryNumber\": \"9876543210\",\n  \"fatherSecondaryNumber\": \"9876543211\",\n  \"motherName\": \"Priya Sharma\",\n  \"motherOccupation\": \"School Teacher\",\n  \"motherEmail\": \"priya.sharma@example.com\",\n  \"motherPrimaryNumber\": \"9876543210\",\n  \"motherSecondaryNumber\": \"9876543212\",\n  \"guardianName\": \"\",\n  \"guardianOccupation\": \"\",\n  \"guardianEmail\": \"\",\n  \"guardianRelationship\": \"\",\n  \"guardianPrimaryNumber\": \"\",\n  \"guardianSecondaryNumber\": \"\",\n  \"previousSchool\": \"\",\n  \"previousClassId\": \"\",\n  \"previousClassName\": \"\",\n  \"address\": \"123 Main Street, Andheri West\",\n  \"addressLine2\": \"Near Metro Station\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"pinCode\": \"400058\",\n  \"isPermanentAddressSame\": false,\n  \"permanentAddressLine1\": \"456 Village Road\",\n  \"permanentAddressLine2\": \"Near Temple\",\n  \"permanentCity\": \"Pune\",\n  \"permanentState\": \"Maharashtra\",\n  \"permanentPinCode\": \"411001\",\n  \"hasSiblingInSchool\": true,\n  \"admissionType\": \"REGULAR\",\n  \"sectionPreference\": \"B\",\n  \"campusName\": \"Main Campus\",\n  \"intendedStartDate\": \"2026-06-01\",\n  \"sourceOfInfo\": [\"School Website\"],\n  \"additionalInfo\": \"Sibling (Aarav Sharma) in Grade 1\",\n  \"paymentMode\": \"OFFLINE\",\n  \"documents\": [\n    {\n      \"documentName\": \"Birth Certificate\",\n      \"fileName\": \"birth_certificate.pdf\",\n      \"fileKey\": \"admissions/documents/birth_certificate_anaya.pdf\",\n      \"fileSize\": 2048576\n    },\n    {\n      \"documentName\": \"Aadhaar Card\",\n      \"fileName\": \"aadhaar_card.pdf\",\n      \"fileKey\": \"admissions/documents/aadhaar_anaya.pdf\",\n      \"fileSize\": 1048576\n    },\n    {\n      \"documentName\": \"Photograph\",\n      \"fileName\": \"passport_photo.jpg\",\n      \"fileKey\": \"admissions/photos/anaya_sharma.jpg\",\n      \"fileSize\": 524288\n    },\n    {\n      \"documentName\": \"Address Proof\",\n      \"fileName\": \"address_proof.pdf\",\n      \"fileKey\": \"admissions/documents/address_proof_sharma.pdf\",\n      \"fileSize\": 1572864\n    }\n  ]\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Parent Application Lookup (by Mobile)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admission-access/parent",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admission-access", "parent"]
+        },
+        "description": "Looks up all applications linked to a parent's primary mobile number.\n\n- Searches fatherPrimaryNumber, motherPrimaryNumber, guardianPrimaryNumber (OR condition)\n- Normalizes mobile numbers (removes +91, spaces, dashes)\n- Returns only NON-DRAFT applications\n- Deduplicates by applicationNo (same mobile matching father & mother = 1 result)\n- Returns minimal safe fields: applicationNo, student name, status, feeStatus, class, session, submittedAt\n- Does NOT expose: Aadhaar, mobile numbers, addresses, emails, documents, guardian details\n- No authentication required\n- Use case: Parent checking status of all their children's applications",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"primaryMobileNumber\": \"9876543210\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Applicant Application Lookup (by Application Number)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admission-access/applicant",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admission-access", "applicant"]
+        },
+        "description": "Looks up a single application by its application number.\n\n- Returns minimal non-sensitive status information only\n- Safe for public lookup (no ownership proof required beyond knowing app number)\n- Does NOT expose: Aadhaar, mobile numbers, addresses, emails, documents, guardian details\n- Returns: applicationNo, fullName, dateOfBirth, gender, classAppliedName, academicSessionName, status, feeStatus, submittedAt\n- No authentication required\n- Use case: Applicant checking their own application status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"applicationNo\": \"APPREQ2026-0001\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Document Verification - List Applications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admissions/document-verification?page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admissions", "document-verification"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" },
+            { "key": "search", "value": "", "disabled": true },
+            { "key": "classAppliedId", "value": "", "disabled": true },
+            { "key": "verifyStatus", "value": "", "disabled": true },
+            { "key": "applicationNo", "value": "", "disabled": true },
+            { "key": "institutionId", "value": "", "disabled": true },
+            { "key": "branchId", "value": "", "disabled": true },
+            { "key": "academicSessionId", "value": "", "disabled": true }
+          ]
+        },
+        "description": "Lists applications with documents for the Document Verification tab.\n\n- Reads from ApplicationRequest table (documents JSON column)\n- Supports pagination, search, and filtering\n- Returns document summary counts per application\n- Requires authentication and authorization (Admin/BranchHead)\n- Filters by user's institution/branch scope",
+        "body": { "mode": "raw", "raw": "" }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Document Verification - Get Application Documents",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admissions/document-verification/{{applicationId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admissions", "document-verification", "{{applicationId}}"]
+        },
+        "description": "Gets all documents for a specific application request.\n\n- Finds ApplicationRequest by ID\n- Returns full document list with student/application info\n- Includes document counts (total, verified, rejected, pending)\n- Checks allMandatoryVerified flag\n- Requires authentication and authorization",
+        "body": { "mode": "raw", "raw": "" }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Document Verification - Get Document Details with Signed URL",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admissions/document-verification/{{applicationId}}/documents/{{documentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admissions", "document-verification", "{{applicationId}}", "documents", "{{documentId}}"]
+        },
+        "description": "Gets a specific document with signed URLs for preview and download.\n\n- Finds document in ApplicationRequest.documents JSON array by documentId\n- Generates temporary signed URLs (1 hour expiry) for S3 object\n- Returns previewUrl (inline) and downloadUrl (attachment)\n- Does NOT store signed URLs in database\n- Requires authentication and authorization",
+        "body": { "mode": "raw", "raw": "" }
+      },
+      "response": []
+    },
+    {
+      "name": "7a. Document Verification - Approve Document",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admissions/document-verification/{{applicationId}}/documents/{{documentId}}/verify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admissions", "document-verification", "{{applicationId}}", "documents", "{{documentId}}", "verify"]
+        },
+        "description": "Approves a document (sets Status to VERIFIED).\n\n- Sets Status to VERIFIED\n- Sets verifiedAt to current timestamp\n- Sets verifiedBy to authenticated admin's user ID\n- Clears previous rejectionReason and rejectionComment\n- Updates application status to DOCUMENTS_VERIFIED if all mandatory docs verified\n- Uses transaction to handle concurrent updates safely\n- Returns updated document and application status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"VERIFIED\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7b. Document Verification - Reject Document",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admissions/document-verification/{{applicationId}}/documents/{{documentId}}/verify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admissions", "document-verification", "{{applicationId}}", "documents", "{{documentId}}", "verify"]
+        },
+        "description": "Rejects a document (sets Status to REJECTED).\n\n- Sets Status to REJECTED\n- Stores rejectionReason (required) and rejectionComment (optional)\n- Records reviewing administrator's ID and timestamp\n- Keeps previous verifiedAt/verifiedBy (don't clear on rejection)\n- Uses transaction to handle concurrent updates safely\n- Returns updated document",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"REJECTED\",\n  \"rejectionReason\": \"Invalid document\",\n  \"rejectionComment\": \"Please upload a clear copy of the birth certificate.\"\n}"
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7c. Document Verification - Reset to UPLOADED",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{$guid}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/admissions/document-verification/{{applicationId}}/documents/{{documentId}}/verify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "admissions", "document-verification", "{{applicationId}}", "documents", "{{documentId}}", "verify"]
+        },
+        "description": "Resets a document to UPLOADED status (e.g., after rejection and re-upload).\n\n- Sets Status to UPLOADED\n- Clears verifiedAt, verifiedBy, rejectionReason, rejectionComment\n- Allows applicant to re-upload and resubmit for verification",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"UPLOADED\"\n}"
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "Base URL of your CampusHub API server (change if different port/host)"
+    },
+    {
+      "key": "adminToken",
+      "value": "YOUR_ADMIN_JWT_TOKEN_HERE",
+      "type": "string",
+      "description": "Admin JWT token for authenticated endpoints. Get from login API."
+    },
+    {
+      "key": "applicationId",
+      "value": "APPLICATION_REQUEST_ID_FROM_CREATE_RESPONSE",
+      "type": "string",
+      "description": "Application Request ID (UUID) from the create response"
+    },
+    {
+      "key": "documentId",
+      "value": "DOCUMENT_ID_FROM_GET_DOCUMENTS_RESPONSE",
+      "type": "string",
+      "description": "Document ID (UUID) from the get application documents response"
+    }
+  ],
+  "protocolProfileBehavior": {
+    "disableBodyPruning": true
+  }
+}

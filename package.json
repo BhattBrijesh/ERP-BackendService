@@ -1,0 +1,60 @@
+{
+  "name": "jpwnrollment",
+  "version": "1.0.0",
+  "description": "",
+  "_moduleAliases": {
+    "@": "src"
+  },
+  "scripts": {
+    "start": "npm run db:prepare && node src/server.js",
+    "dev": "npm run db:prepare && nodemon src/server.js",
+    "dev:local": "nodemon src/server.js",
+    "db:prepare": "prisma generate && prisma migrate deploy",
+    "db:validate": "prisma validate",
+    "db:status": "prisma migrate status",
+    "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
+    "generate": "prisma generate",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch --runInBand",
+    "test:coverage": "jest --coverage --runInBand",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.450.0",
+    "@prisma/client": "^5.22.0",
+    "ajv": "^8.20.0",
+    "ajv-errors": "^3.0.0",
+    "ajv-formats": "^3.0.1",
+    "app-module-path": "^2.2.0",
+    "axios": "^1.20.0",
+    "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
+    "csv-parse": "^7.0.2",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "helmet": "^8.3.0",
+    "jest": "^30.5.0",
+    "jsonwebtoken": "^9.0.3",
+    "module-alias": "^2.3.4",
+    "multer": "^2.4.0",
+    "nodemailer": "^10.3.1",
+    "prettier": "^3.9.6",
+    "redis": "^6.2.1",
+    "superset": "^3.0.4",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^9.0.0",
+    "winston": "^3.19.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^5.22.0"
+  }
+}
